@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 98%;           /* hsl(40, 33%, 98%) */
+    --foreground: 184 18% 34%;          /* hsl(184, 18%, 34%) */
+
+    --card: 42 50% 93%;                 /* hsl(42, 50%, 93%) */
+    --card-foreground: 184 18% 34%;     /* hsl(184, 18%, 34%) */
+
+    --popover: 0 0% 100%;               /* hsl(0, 0%, 100%) */
+    --popover-foreground: 184 18% 34%;  /* hsl(184, 18%, 34%) */
+
+    --primary: 184 18% 34%;             /* hsl(184, 18%, 34%) */
+    --primary-foreground: 40 33% 98%;   /* hsl(40, 33%, 98%) */
+
+    --secondary: 42 55% 80%;            /* hsl(42, 55%, 80%) */
+    --secondary-foreground: 184 18% 34%; /* hsl(184, 18%, 34%) */
+
+    --muted: 42 30% 90%;                /* hsl(42, 30%, 90%) */
+    --muted-foreground: 163 15% 45%;    /* hsl(163, 15%, 45%) */
+
+    --accent: 42 60% 75%;               /* hsl(42, 60%, 75%) */
+    --accent-foreground: 184 18% 34%;   /* hsl(184, 18%, 34%) */
+
+    --destructive: 0 84.2% 60.2%;       /* hsl(0, 84.2%, 60.2%) */
+    --destructive-foreground: 210 40% 98%; /* hsl(210, 40%, 98%) */
+
+    --border: 42 25% 85%;               /* hsl(42, 25%, 85%) */
+    --input: 42 25% 85%;                /* hsl(42, 25%, 85%) */
+    --ring: 184 18% 34%;                /* hsl(184, 18%, 34%) */
+
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200 font-medium text-sm tracking-wide uppercase;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-semibold text-primary;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(
+      to bottom,
+      hsl(0 0% 15% / 0.4) 0%,
+      hsl(0 0% 10% / 0.6) 50%,
+      hsl(0 0% 5% / 0.8) 100%
+    );
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-sm rounded-lg border border-border;
+  }
+
+  .stat-number {
+    @apply text-4xl md:text-5xl font-bold text-primary;
+  }
+}
+

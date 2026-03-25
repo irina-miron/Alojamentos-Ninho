@@ -1,0 +1,265 @@
+// Static property data — the Cloudflare Worker handles availability/pricing.
+// Columns: ID Smoobu | Unidade | Município | Lotação | Casa banho priv | Casa inteira | Camas | Licença AL
+
+export interface Property {
+  id: number;
+  name: string;
+  slug: string;
+  municipality: string;
+  maxOccupancy: number;
+  beds: number;
+  hasPrivateBathroom: boolean;
+  isEntireHome: boolean;
+  license: string;
+  images: string[];
+  location?: { lat: number; lng: number };
+}
+
+export const PROPERTIES: Property[] = [
+  // Porto
+  {
+    id: 1728608,
+    name: "Ninho 424",
+    slug: "ninho-424",
+    municipality: "Porto",
+    maxOccupancy: 4,
+    beds: 2,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "124721/AL",
+    images: [
+      "/images/properties/ninho-424/kitchen-10.jpg",
+      "/images/properties/ninho-424/kitchen-9.jpg",
+      "/images/properties/ninho-424/kitchen-6.jpg",
+      "/images/properties/ninho-424/exterior-2.jpg",
+      "/images/properties/ninho-424/exterior-3.jpg",
+      "/images/properties/ninho-424/exterior-4.jpg",
+      "/images/properties/ninho-424/exterior-5.jpg",
+      "/images/properties/ninho-424/exterior-6.jpg",
+      "/images/properties/ninho-424/exterior-1.jpg",
+      "/images/properties/ninho-424/kitchen-1.jpg",
+      "/images/properties/ninho-424/kitchen-2.jpg",
+      "/images/properties/ninho-424/kitchen-3.jpg",
+      "/images/properties/ninho-424/kitchen-4.jpg",
+      "/images/properties/ninho-424/kitchen-5.jpg",
+      "/images/properties/ninho-424/kitchen-7.jpg",
+      "/images/properties/ninho-424/kitchen-8.jpg",
+    ],
+  },
+  {
+    id: 896560,
+    name: "Ninho @ Francos",
+    slug: "ninho-francos",
+    municipality: "Porto",
+    maxOccupancy: 6,
+    beds: 3,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "109183/AL",
+    images: [],
+  },
+  {
+    id: 896563,
+    name: "Francos Q1",
+    slug: "francos-q1",
+    municipality: "Porto",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: true,
+    isEntireHome: false,
+    license: "109183/AL",
+    images: [],
+  },
+  {
+    id: 896566,
+    name: "Ninho @ Francos — Quarto",
+    slug: "francos-q2",
+    municipality: "Porto",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "109183/AL",
+    images: [],
+
+  },
+  {
+    id: 896569,
+    name: "Francos Q3",
+    slug: "francos-q3",
+    municipality: "Porto",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "109183/AL",
+    images: [],
+  },
+  {
+    id: 2626783,
+    name: "Ninho Santa Catarina",
+    slug: "ninho-santa-catarina",
+    municipality: "Porto",
+    maxOccupancy: 4,
+    beds: 2,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "158720/AL",
+    images: [],
+  },
+
+  // V. N. Gaia
+  {
+    id: 163493,
+    name: "Ninho Jardim",
+    slug: "ninho-jardim",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 6,
+    beds: 3,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "94961/AL",
+    images: [],
+  },
+  {
+    id: 163495,
+    name: "Jardim Q1",
+    slug: "jardim-q1",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "94961/AL",
+    images: [],
+  },
+  {
+    id: 163496,
+    name: "Jardim Q2",
+    slug: "jardim-q2",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "94961/AL",
+    images: [],
+  },
+  {
+    id: 163503,
+    name: "Jardim Q3",
+    slug: "jardim-q3",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "94961/AL",
+    images: [],
+  },
+  {
+    id: 163538,
+    name: "Ninho Vistosa",
+    slug: "o-ninho",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 5,
+    beds: 3,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "93962/AL",
+    images: [],
+  },
+  {
+    id: 163539,
+    name: "Vistosa Q1",
+    slug: "ninho-q1",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "93962/AL",
+    images: [
+      "/images/properties/vistosa-q1/bedroom-1.jpg",
+      "/images/properties/vistosa-q1/bedroom-2.jpg",
+      "/images/properties/vistosa-q1/bedroom-3.jpg",
+      "/images/properties/vistosa-q1/bathroom.jpg",
+      "/images/properties/vistosa-q1/kitchen-1.jpg",
+      "/images/properties/vistosa-q1/kitchen-2.jpg",
+      "/images/properties/vistosa-q1/hallway.jpg",
+      "/images/properties/vistosa-q1/laundry.jpg",
+      "/images/properties/vistosa-q1/exterior.jpg",
+      "/images/properties/vistosa-q1/patio.jpg",
+    ],
+  },
+  {
+    id: 163540,
+    name: "Vistosa Q2",
+    slug: "ninho-q2",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "93962/AL",
+    images: [],
+  },
+  {
+    id: 163541,
+    name: "Vistosa Q3",
+    slug: "ninho-q3",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 1,
+    beds: 1,
+    hasPrivateBathroom: false,
+    isEntireHome: false,
+    license: "93962/AL",
+    images: [],
+  },
+  {
+    id: 2510573,
+    name: "Ninho Studio 181-A",
+    slug: "vistosa-181-a",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 4,
+    beds: 2,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "161817/AL",
+    images: [],
+  },
+  {
+    id: 2584608,
+    name: "Ninho Studio 181-B",
+    slug: "vistosa-181-b",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 4,
+    beds: 2,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "161817/AL",
+    images: [],
+  },
+  {
+    id: 2510568,
+    name: "Ninho Studio 230-B",
+    slug: "vistosa-230-b",
+    municipality: "V. N. Gaia",
+    maxOccupancy: 2,
+    beds: 1,
+    hasPrivateBathroom: true,
+    isEntireHome: true,
+    license: "169998/AL",
+    images: [],
+  },
+];
+
+export const ALL_APARTMENT_IDS = PROPERTIES.map((p) => p.id);
+
+export function getPropertyById(id: number): Property | undefined {
+  return PROPERTIES.find((p) => p.id === id);
+}
+
+export function getPropertyBySlug(slug: string): Property | undefined {
+  return PROPERTIES.find((p) => p.slug === slug);
+}
