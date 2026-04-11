@@ -1,0 +1,32 @@
+@layer base {
+  :root {
+    --background: 40 33% 98%;           /* hsl(40, 33%, 98%) */
+    --foreground: 184 18% 34%;          /* hsl(184, 18%, 34%) */
+
+    --card: 42 50% 93%;                 /* hsl(42, 50%, 93%) */
+    --card-foreground: 184 18% 34%;     /* hsl(184, 18%, 34%) */
+
+    --popover: 0 0% 100%;               /* hsl(0, 0%, 100%) */
+    --popover-foreground: 184 18% 34%;  /* hsl(184, 18%, 34%) */
+
+    --primary: 184 18% 34%;             /* hsl(184, 18%, 34%) */
+    --primary-foreground: 40 33% 98%;   /* hsl(40, 33%, 98%) */
+
+    --secondary: 42 55% 80%;            /* hsl(42, 55%, 80%) */
+    --secondary-foreground: 184 18% 34%; /* hsl(184, 18%, 34%) */
+
+    --muted: 42 30% 90%;                /* hsl(42, 30%, 90%) */
+    --muted-foreground: 163 15% 45%;    /* hsl(163, 15%, 45%) */
+
+    --accent: 42 60% 75%;               /* hsl(42, 60%, 75%) */
+    --accent-foreground: 184 18% 34%;   /* hsl(184, 18%, 34%) */
+
+    --destructive: 0 84.2% 60.2%;       /* hsl(0, 84.2%, 60.2%) */
+    --destructive-foreground: 210 40% 98%; /* hsl(210, 40%, 98%) */
+
+    --border: 42 25% 85%;               /* hsl(42, 25%, 85%) */
+    --input: 42 25% 85%;                /* hsl(42, 25%, 85%) */
+    --ring: 184 18% 34%;                /* hsl(184, 18%, 34%) */
+
+    --radius: 0.75rem;
+  }

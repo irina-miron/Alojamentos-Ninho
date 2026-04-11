@@ -1,0 +1,647 @@
+import { useState, useRef, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { PROPERTIES, ALL_APARTMENT_IDS, getPropertyById } from "@/lib/properties";
+import { useAvailability, useCombinedOptions, useRates } from "@/hooks/use-smoobu";
+import { eachDayOfInterval, format as formatDate } from "date-fns";
+import type { SmoobuRatesResponse } from "@/types/smoobu";
+import { AlertTriangle, ArrowRight, ArrowDown, BedDouble, Users, Bath, Home, ExternalLink, MapPin, ChevronLeft, ChevronRight, CalendarDays, User, Baby, X, SlidersHorizontal, Waypoints } from "lucide-react";
+import { cn } from "@/lib/utils";
+import SearchBar from "@/components/SearchBar";
+import PropertyCard from "@/components/PropertyCard";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+import heroImg from "@/assets/hero-background.jpg";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import type { CombinedOption, CombinedOptionSegment } from "@/types/smoobu";
+
+const municipalities = [...new Set(PROPERTIES.map((p) => p.municipality))];
+
+const SearchPage = () => {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const checkIn = searchParams.get("checkIn") || undefined;
+  const checkOut = searchParams.get("checkOut") || undefined;
+  const guests = searchParams.get("guests") ?
+  parseInt(searchParams.get("guests")!) :
+  undefined;
+  const children = searchParams.get("children") ?
+  parseInt(searchParams.get("children")!) :
+  undefined;
+
+  const hasSearch = !!checkIn && !!checkOut && !!guests;
+
+  const [searchBarKey] = useState(0);
+  const [showFilters, setShowFilters] = useState(false);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+
+
+
+  const [filterBeds, setFilterBeds] = useState<number>(0);
+  const [filterEntireHome, setFilterEntireHome] = useState(false);
+  const [filterBathroom, setFilterBathroom] = useState(false);
+  const [filterLocations, setFilterLocations] = useState<Set<string>>(new Set());
+
+
+  const { data: availability, isLoading, error } = useAvailability(
+    checkIn,
+    checkOut,
+    guests,
+    ALL_APARTMENT_IDS
+  );
+
+  const noDirectAvailability =
+  hasSearch &&
+  !isLoading &&
+  !error &&
+  availability && (
+  !availability.availableApartments || availability.availableApartments.length === 0);
+
+  const {
+    data: combinedData,
+    isLoading: combinedLoading,
+    error: combinedError
+  } = useCombinedOptions(
+    noDirectAvailability ? checkIn : undefined,
+    noDirectAvailability ? checkOut : undefined,
+    noDirectAvailability ? guests : undefined,
+    ALL_APARTMENT_IDS
+  );
+
+  const { data: ratesData } = useRates(
+    noDirectAvailability ? checkIn : undefined,
+    noDirectAvailability ? checkOut : undefined,
+    ALL_APARTMENT_IDS
+  );
+
+  const filteredProperties = PROPERTIES.filter((prop) => {
+    if (guests && prop.maxOccupancy < guests) return false;
+    if (hasSearch && availability) {
+      if (!availability.availableApartments?.includes(prop.id)) return false;
+    }
+    if (filterBeds > 0 && prop.beds < filterBeds) return false;
+    if (filterEntireHome && !prop.isEntireHome) return false;
+    if (filterBathroom && !prop.hasPrivateBathroom) return false;
+    if (filterLocations.size > 0 && !filterLocations.has(prop.municipality)) return false;
+    return true;
+  });
+
+  const getPrice = (propertyId: number): string | undefined => {
+    if (!availability?.prices) return undefined;
+    const priceInfo = availability.prices[propertyId.toString()];
+    return priceInfo ? `€${priceInfo.price}` : undefined;
+  };
+
+  return (
+    <div className="min-h-screen">
+      <Header />
+      <div className="relative pt-20">
+        <img
+          src={heroImg}
+          alt=""
+          className="fixed inset-0 w-full h-full object-cover blur-sm scale-110" />
+        
+         <div className="hero-overlay fixed inset-0" />
+
+         <div className="relative z-20 container mx-auto px-4 py-8">
+          <div className="max-w-5xl mx-auto mb-8 relative">
+            <SearchBar key={searchBarKey} compact initialCheckIn={checkIn} initialCheckOut={checkOut} initialGuests={guests} />
+
+            {/* Mobile filter button */}
+            <div className="md:hidden mt-3 flex items-center gap-2">
+              <button
+                onClick={() => setShowFilters(true)}
+                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm border transition-colors bg-yellow3/80 backdrop-blur text-green1 border-green3"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Filters
+                {(filterLocations.size > 0 || filterBeds > 0 || filterEntireHome || filterBathroom) &&
+                  <span className="bg-green1 text-almostwhite text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
+                    {[filterLocations.size, filterBeds > 0 ? 1 : 0, filterEntireHome ? 1 : 0, filterBathroom ? 1 : 0].reduce((a, b) => a + b, 0)}
+                  </span>
+                }
+              </button>
+              <button
+                onClick={() => { setFilterBeds(0); setFilterLocations(new Set()); setFilterEntireHome(false); setFilterBathroom(false); }}
+                className="text-sm text-almostwhite underline hover:text-green2 transition-colors"
+              >
+                {t("search.clearAllFilters")}
+              </button>
+            </div>
+
+            {/* Mobile filter popup */}
+            {showFilters && (
+              <div className="md:hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+                <div className="fixed inset-0 bg-black/40" onClick={() => setShowFilters(false)} />
+                <div className="relative w-full bg-yellow3 rounded-2xl p-6 flex flex-col gap-4 shadow-xl">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-green1">Filters</h3>
+                    <button onClick={() => setShowFilters(false)} className="p-1 rounded-full hover:bg-almostwhite"><X className="h-5 w-5" /></button>
+                  </div>
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {municipalities.map((m) => {
+                      const active = filterLocations.has(m);
+                      return (
+                        <button key={m} onClick={() => setFilterLocations(prev => { const next = new Set(prev); next.has(m) ? next.delete(m) : next.add(m); return next; })}
+                          className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm border transition-colors select-none", active ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-almostwhite text-green1 border-green3")}
+                        >
+                          <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center shrink-0", active ? "bg-almostwhite border-almostwhite" : "border-green2/50")}>
+                            {active && <span className="text-green1 text-[10px] font-bold leading-none">✓</span>}
+                          </span>
+                          <MapPin className="h-4 w-4" />{m}
+                        </button>
+                      );
+                    })}
+                    <div className={cn("inline-flex items-center gap-3 rounded-full px-3 py-1.5 text-sm border transition-colors select-none w-44", filterBeds > 0 ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-almostwhite text-green1 border-green3")}>
+                      <button onClick={() => setFilterBeds(Math.max(0, filterBeds - 1))} disabled={filterBeds <= 0} className="h-6 w-6 rounded-full border flex items-center justify-center text-sm hover:opacity-80 disabled:opacity-30 disabled:cursor-not-allowed border-current shrink-0">−</button>
+                      <BedDouble className="h-4 w-4 shrink-0" />
+                      <span className="flex-1 text-center">{filterBeds === 0 ? "Beds" : `${filterBeds} bed${filterBeds > 1 ? "s" : ""}`}</span>
+                      <button onClick={() => setFilterBeds(Math.min(3, filterBeds + 1))} disabled={filterBeds >= 3} className="h-6 w-6 rounded-full border flex items-center justify-center text-sm hover:opacity-80 disabled:opacity-30 disabled:cursor-not-allowed border-current shrink-0">+</button>
+                    </div>
+                    <button onClick={() => setFilterEntireHome(!filterEntireHome)}
+                      className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm border transition-colors select-none", filterEntireHome ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-almostwhite text-green1 border-green3")}
+                    >
+                      <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center shrink-0", filterEntireHome ? "bg-almostwhite border-almostwhite" : "border-green2/50")}>
+                        {filterEntireHome && <span className="text-green1 text-[10px] font-bold leading-none">✓</span>}
+                      </span>
+                      <Home className="h-4 w-4" />{t("search.filterEntireHome")}
+                    </button>
+                    <button onClick={() => setFilterBathroom(!filterBathroom)}
+                      className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm border transition-colors select-none", filterBathroom ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-almostwhite text-green1 border-green3")}
+                    >
+                      <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center shrink-0", filterBathroom ? "bg-almostwhite border-almostwhite" : "border-green2/50")}>
+                        {filterBathroom && <span className="text-green1 text-[10px] font-bold leading-none">✓</span>}
+                      </span>
+                      <Bath className="h-4 w-4" />{t("search.filterPrivateBathroom")}
+                    </button>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-green3">
+                    <button onClick={() => { setFilterBeds(0); setFilterLocations(new Set()); setFilterEntireHome(false); setFilterBathroom(false); }}
+                      className="text-sm text-green1 underline">{t("search.clearAllFilters")}</button>
+                    <button onClick={() => setShowFilters(false)} className="bg-green1 text-almostwhite rounded-full px-6 py-1.5 text-sm font-medium">Done</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Airbnb-style filter pills — desktop only */}
+            <div className="hidden md:flex flex-wrap gap-2 mt-3 items-center">
+              {/* Location dropdown */}
+              <div className="relative">
+                {showLocationDropdown && <div className="fixed inset-0 z-10" onClick={() => setShowLocationDropdown(false)} />}
+                <button
+                  onClick={() => setShowLocationDropdown(!showLocationDropdown)}
+                  className={cn("inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm border transition-colors select-none", filterLocations.size > 0 ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-yellow3/80 backdrop-blur text-green1 border-green3 hover:border-green1")}
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  {filterLocations.size === 0 ? "Location" : [...filterLocations].join(", ")}
+                  {filterLocations.size > 0 && <X className="h-3 w-3 opacity-60" onClick={(e) => { e.stopPropagation(); setFilterLocations(new Set()); }} />}
+                </button>
+                {showLocationDropdown &&
+                <div className="absolute top-full left-0 mt-2 z-20 bg-yellow3/95 backdrop-blur-md rounded-lg py-2 shadow-lg border border-green3 min-w-[200px]">
+                  {municipalities.map((m) => {
+                    const active = filterLocations.has(m);
+                    return (
+                      <button key={m}
+                        onClick={() => setFilterLocations(prev => { const next = new Set(prev); next.has(m) ? next.delete(m) : next.add(m); return next; })}
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-almostwhite transition-colors"
+                      >
+                        <span className={cn("h-5 w-5 rounded border flex items-center justify-center shrink-0 transition-colors", active ? "bg-green1 border-green1" : "border-green2/50")}>
+                          {active && <span className="text-almostwhite text-[10px] font-bold leading-none">✓</span>}
+                        </span>
+                        {m}
+                      </button>
+                    );
+                  })}
+                </div>}
+              </div>
+
+              {/* Beds +/- pill */}
+              <div className={cn("inline-flex items-center gap-3 rounded-full px-3 py-1.5 text-sm border transition-colors select-none w-44", filterBeds > 0 ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-yellow3/80 backdrop-blur text-green1 border-green3")}>
+                <button onClick={() => setFilterBeds(Math.max(0, filterBeds - 1))} disabled={filterBeds <= 0}
+                  className="h-6 w-6 rounded-full border flex items-center justify-center text-sm hover:opacity-80 disabled:opacity-30 disabled:cursor-not-allowed border-current shrink-0">−</button>
+                <BedDouble className="h-4 w-4 shrink-0" />
+                <span className="flex-1 text-center">{filterBeds === 0 ? "Beds" : `${filterBeds} bed${filterBeds > 1 ? "s" : ""}`}</span>
+                <button onClick={() => setFilterBeds(Math.min(3, filterBeds + 1))} disabled={filterBeds >= 3}
+                  className="h-6 w-6 rounded-full border flex items-center justify-center text-sm hover:opacity-80 disabled:opacity-30 disabled:cursor-not-allowed border-current shrink-0">+</button>
+              </div>
+
+              {/* Toggle pills */}
+              <button
+                onClick={() => setFilterEntireHome(!filterEntireHome)}
+                className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm border transition-colors select-none", filterEntireHome ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-yellow3/80 backdrop-blur text-green1 border-green3 hover:border-green1")}
+              >
+                <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center shrink-0 transition-colors", filterEntireHome ? "bg-almostwhite border-almostwhite" : "border-green2/50")}>
+                  {filterEntireHome && <span className="text-green1 text-[10px] font-bold leading-none">✓</span>}
+                </span>
+                <Home className="h-4 w-4" />
+                {t("search.filterEntireHome")}
+              </button>
+              <button
+                onClick={() => setFilterBathroom(!filterBathroom)}
+                className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm border transition-colors select-none", filterBathroom ? "bg-green1 text-almostwhite border-green1 font-medium" : "bg-yellow3/80 backdrop-blur text-green1 border-green3 hover:border-green1")}
+              >
+                <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center shrink-0 transition-colors", filterBathroom ? "bg-almostwhite border-almostwhite" : "border-green2/50")}>
+                  {filterBathroom && <span className="text-green1 text-[10px] font-bold leading-none">✓</span>}
+                </span>
+                <Bath className="h-4 w-4" />
+                {t("search.filterPrivateBathroom")}
+              </button>
+
+              {/* Clear all */}
+              <button
+                onClick={() => { setFilterBeds(0); setFilterLocations(new Set()); setFilterEntireHome(false); setFilterBathroom(false); }}
+                className="inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm text-almostwhite underline hover:text-green1 transition-colors"
+              >
+                {t("search.clearAllFilters")}
+              </button>
+            </div>
+          </div>
+          {isLoading &&
+          <p className="text-center text-almostwhite/70 my-4">
+            {t("search.checkingAvailability")}
+          </p>
+          }
+
+          {error &&
+          <p className="text-center text-almostwhite/70 my-4">
+            {t("search.failedAvailability")}
+          </p>
+          }
+
+          {noDirectAvailability && combinedLoading &&
+          <p className="text-center text-almostwhite/70 my-4">
+            {t("search.noSingleProperty")}
+          </p>
+          }
+
+          {noDirectAvailability && combinedError &&
+          <p className="text-center text-almostwhite/70 my-4">
+            {t("search.failedAvailability")}
+          </p>
+          }
+
+          {noDirectAvailability && combinedData?.options && combinedData.options.length > 0 &&
+          <div className="max-w-5xl mx-auto w-full mt-4 mb-4">
+            <div className="bg-white/20 backdrop-blur border border-green3/30 rounded-lg p-4 flex flex-col gap-3">
+              <div>
+                <p className="text-base text-center font-semibold text-almostwhite">{t("search.splitStayOptions")}</p>
+                <p className="text-sm text-center text-almostwhite/70 mt-0.5">{t("search.splitStayDesc")}</p>
+              </div>
+              <p className="text-sm text-center text-almostwhite/90 border-t border-yellow1/30 pt-3">
+                <AlertTriangle className="h-4 w-4 text-yellow1 inline mr-1 mb-0.5 align-text-bottom" />
+                <strong>{t("search.pleaseNote")}</strong> {t("search.splitStayNote")}
+              </p>
+            </div>
+          </div>
+          }
+
+          {/* Combined options when no single property is available */}
+          {noDirectAvailability && combinedData?.options && combinedData.options.length > 0 &&
+          <div className="max-w-5xl mx-auto w-full pb-16">
+                <Accordion type="single" collapsible className="space-y-2">
+                  {combinedData.options.map((option, idx) => {
+                  const totalNights = option.segments.reduce((sum, s) => sum + s.nights, 0);
+                  return (
+                    <AccordionItem key={idx} value={`option-${idx}`} className="bg-yellow3 rounded-xl border border-green3 overflow-hidden shadow-sm">
+                      <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-almostwhite/30">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="bg-green1/70 text-almostwhite border border-green1/30 text-sm font-bold px-3 py-1.5 rounded-full">
+                            {t("search.option")} {idx + 1}
+                          </span>
+                          <span className="bg-green1/10 text-green1 border border-green1/30 text-sm px-3 py-1.5 rounded-full">
+                            <Waypoints className="h-4 w-4 inline mr-1" />{option.switches}
+                          </span>
+                          <span className="bg-green1/10 text-green1 border border-green1/30 text-sm  px-3 py-1.5 rounded-full">
+                          {totalNights} {t("search.nights")}
+                          </span>
+                          <span className="bg-green1/10 text-green1 border border-green1/30 text-sm px-3 py-1.5 rounded-full">
+                            ~€{(option.priceTotal / totalNights).toFixed(0)}/{t("search.night")}
+                          </span>
+                          <span className="bg-green1/10 text-green1 border border-green1/30 text-sm px-3 py-1.5 rounded-full">
+                            Total: €{option.priceTotal}
+                          </span>
+                          
+                          
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-0">
+                        <CombinedOptionCard option={option} guests={guests} ratesData={ratesData} />
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                })}
+                </Accordion>
+          </div>
+          }
+
+          {noDirectAvailability && combinedData?.options && combinedData.options.length === 0 &&
+          <div className="text-center text-almostwhite/80 border border-green3/30 bg-yellow3/20 backdrop-blur rounded-lg p-6 max-w-5xl mx-auto w-full">
+            <p className="text-lg font-semibold mb-2">{t("search.noOptionsFound")}</p>
+            <p className="text-sm">{t("search.noOptionsDesc")}</p>
+          </div>
+          }
+
+          {/* No results after filtering */}
+          {hasSearch && !isLoading && !noDirectAvailability && filteredProperties.length === 0 &&
+          <div className="text-center text-almostwhite/80 border border-green3/30 bg-yellow3/20 backdrop-blur rounded-lg p-6 max-w-5xl mx-auto w-full mt-4">
+            <p className="text-lg font-semibold mb-2">{t("search.noOptionsFound")}</p>
+            <p className="text-sm">{t("search.noOptionsDesc")}</p>
+          </div>
+          }
+
+          {/* Direct availability results */}
+          {filteredProperties.length > 0 &&
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto pb-8">
+            {filteredProperties.map((prop) =>
+            <PropertyCard
+              key={prop.id}
+              apartment={{
+                id: prop.id,
+                name: prop.name,
+                slug: prop.slug,
+                municipality: prop.municipality,
+                maxOccupancy: prop.maxOccupancy,
+                beds: prop.beds,
+                hasPrivateBathroom: prop.hasPrivateBathroom,
+                isEntireHome: prop.isEntireHome,
+                images: prop.images
+              }}
+              totalPrice={getPrice(prop.id)}
+              checkIn={checkIn}
+              checkOut={checkOut}
+              guests={guests} />
+            )}
+          </div>
+          }
+
+          {/* Show all properties when no search */}
+          {!hasSearch && filteredProperties.length === 0 &&
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto pb-16">
+              {PROPERTIES.map((prop) =>
+            <PropertyCard
+              key={prop.id}
+              apartment={{
+                id: prop.id,
+                name: prop.name,
+                slug: prop.slug,
+                municipality: prop.municipality,
+                maxOccupancy: prop.maxOccupancy,
+                beds: prop.beds,
+                hasPrivateBathroom: prop.hasPrivateBathroom,
+                isEntireHome: prop.isEntireHome
+              }} />
+
+            )}
+            </div>
+          }
+        </div>
+      </div>
+      <Footer />
+      <BackToTop />
+    </div>);
+
+};
+
+function CombinedOptionCard({ option, guests, ratesData }: {option: CombinedOption;guests?: number;ratesData?: SmoobuRatesResponse;}) {
+  const { t } = useTranslation();
+
+  const getSegmentPrice = (seg: CombinedOptionSegment): number | null => {
+    if (!ratesData) return null;
+    const aptRates = ratesData[String(seg.apartmentId)];
+    if (!aptRates) return null;
+    const days = eachDayOfInterval({ start: new Date(seg.from), end: new Date(seg.to) });
+    let total = 0;
+    for (let i = 0; i < days.length - 1; i++) {
+      const price = aptRates[formatDate(days[i], "yyyy-MM-dd")]?.price;
+      if (price == null) return null;
+      total += price;
+    }
+    return total;
+  };
+
+  const buildBookingUrl = (seg: CombinedOptionSegment) => {
+    const from = new Date(seg.from);
+    const to = new Date(seg.to);
+    const arrivalDate = `${String(from.getDate()).padStart(2, "0")}/${String(from.getMonth() + 1).padStart(2, "0")}/${from.getFullYear()}`;
+    const departureDate = `${String(to.getDate()).padStart(2, "0")}/${String(to.getMonth() + 1).padStart(2, "0")}/${to.getFullYear()}`;
+    return `https://booking.smoobu.com/Ninho?apartmentId=${seg.apartmentId}&arrivalDate=${arrivalDate}&departureDate=${departureDate}&adults=${guests || 2}&children=0&loadForCurrentDate=true`;
+  };
+
+  return (
+    <div>
+      {/* Segments */}
+      <div className="p-4 space-y-3">
+        {option.segments.map((seg, i) => {
+          const property = getPropertyById(Number(seg.apartmentId));
+          const name = seg.apartmentName || property?.name || `Property ${seg.apartmentId}`;
+
+          return (
+            <div key={i}>
+              <div className="flex justify-center pt-1 pb-3">
+                  <p className="text-green1 text-base flex items-center gap-1 bg-yellow1/30 rounded-full px-16 py-2 border border-yellow1/50">
+                    <CalendarDays className="h-3.5 w-3.5 shrink-0 text-green2" />
+                    {seg.from} → {seg.to}
+                    <span className="text-green2 ml-1">
+                      ({seg.nights} {seg.nights !== 1 ? t("search.nights") : t("search.night")})
+                    </span>
+                  </p>
+                </div>
+              <div className="bg-almostwhite/70 border border-green3/30 rounded-lg overflow-hidden">
+                
+                <div className="flex flex-col md:flex-row gap-3">
+                {/* Image Slideshow */}
+                <SegmentImageSlideshow images={property?.images || []} name={name} />
+
+                {/* Info + Buttons */}
+                <div className="flex flex-col justify-between min-w-0 px-3 pb-3 md:py-3 md:pl-0 md:pr-3 flex-1">
+                  {/* Text */}
+                  <div className="min-w-0 flex flex-col flex-1">
+                    <p className="font-semibold text-green1 truncate text-xl">{name}</p>
+                    {property &&
+                    <p className="text-sm text-green2 mb-1 flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {property.municipality}
+                      </p>
+                    }
+                    <div className="space-y-1 text-sm text-green1">
+                      {property?.maxOccupancy &&
+                      <div className="flex items-center gap-2">
+                          <Users className="h-3.5 w-3.5" />
+                          <span className="font-extralight">{t("search.upToGuests", { count: property.maxOccupancy })}</span>
+                        </div>
+                      }
+                      {property?.beds &&
+                      <div className="flex items-center gap-2">
+                          <BedDouble className="h-3.5 w-3.5" />
+                          <span className="font-extralight">{property.beds} {property.beds > 1 ? t("property.beds") : t("property.bed")}</span>
+                        </div>
+                      }
+                      {property &&
+                      <div className="flex items-center gap-2">
+                          <Home className="h-3.5 w-3.5" />
+                          <span className="font-extralight">{property.isEntireHome ? t("property.entireHome") : t("property.sharedHome")}</span>
+                        </div>
+                      }
+                      {property &&
+                      <div className="flex items-center gap-2">
+                          <Bath className="h-3.5 w-3.5" />
+                          <span className="font-extralight">{property.hasPrivateBathroom ? t("property.privateBathroom") : t("property.sharedBathroom")}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  {/* Buttons */}
+                  <div className="flex flex-col gap-2 shrink-0">
+                    {(() => {
+                      const price = getSegmentPrice(seg);
+                      return price != null ? (
+                        <div className="bg-almostwhite rounded-md px-3 py-1.5 text-center">
+                          <p className="text-base font-semibold text-green2">Subtotal: €{price}</p>
+                          <p className="text-xs text-green2">{t("search.feesApply")}</p>
+                        </div>
+                      ) : null;
+                    })()}
+                    <div className="flex gap-2">
+                      <a
+                        href={`/property/${getPropertyById(seg.apartmentId)?.slug ?? seg.apartmentId}?checkIn=${seg.from}&checkOut=${seg.to}&guests=${guests || 2}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1">
+                        <Button className="w-full bg-green1 hover:bg-green1/90 text-almostwhite">
+                          {t("property.viewProperty")}
+                        </Button>
+                      </a>
+                      <a
+                        href={buildBookingUrl(seg)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1">
+                        <Button variant="outline" className="w-full gap-1">
+                          {t("property.book")} <ExternalLink className="h-3.5 w-3.5" />
+                        </Button>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                </div>
+              </div>
+
+              {/* Arrow between segments */}
+              {i < option.segments.length - 1 &&
+              <div className="flex justify-center pt-8 pb-4">
+                  <ArrowDown className="h-8 w-8 text-green1" />
+                </div>
+              }
+            </div>);
+
+        })}
+      </div>
+
+      {/* Total */}
+    </div>);
+
+}
+
+function SegmentImageSlideshow({ images, name }: { images: string[]; name: string }) {
+  const autoplayPlugin = useRef(
+    Autoplay({ delay: 10000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
+
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { loop: true, skipSnaps: false },
+    [autoplayPlugin.current]
+  );
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+
+  const onInit = useCallback(() => {
+    if (emblaApi) setScrollSnaps(emblaApi.scrollSnapList());
+  }, [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (emblaApi) setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onInit();
+    onSelect();
+    emblaApi.on("reInit", onInit).on("reInit", onSelect).on("select", onSelect);
+  }, [emblaApi, onInit, onSelect]);
+
+  const scrollPrev = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  if (images.length === 0) {
+    return (
+      <div className="w-full md:w-96 shrink-0 h-80 md:h-72 bg-almostwhite flex items-center justify-center rounded-lg">
+        <span className="text-[10px] text-green2 text-center px-1">No image</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full md:w-96 md:shrink-0 md:aspect-auto md:h-80 aspect-[4/3] bg-almostwhite relative group overflow-hidden rounded-lg">
+      <div className="overflow-hidden h-full" ref={emblaRef}>
+        <div className="flex h-full">
+          {images.map((src, index) => (
+            <div key={index} className="flex-[0_0_100%] min-w-0 h-full">
+              <img
+                src={src}
+                alt={`${name} - ${index + 1}`}
+                className="w-full h-full object-cover"
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      {images.length > 1 && (
+        <>
+          <button
+            onClick={scrollPrev}
+            className="absolute left-1 top-1/2 -translate-y-1/2 bg-almostwhite/70 hover:bg-almostwhite/90 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="h-3 w-3 text-green1" />
+          </button>
+          <button
+            onClick={scrollNext}
+            className="absolute right-1 top-1/2 -translate-y-1/2 bg-almostwhite/70 hover:bg-almostwhite/90 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+            aria-label="Next image"
+          >
+            <ChevronRight className="h-3 w-3 text-green1" />
+          </button>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
+            {scrollSnaps.map((_, index) => (
+              <button
+                key={index}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); emblaApi?.scrollTo(index); }}
+                className={`rounded-full transition-all ${index === selectedIndex ? "w-2 h-2 bg-white" : "w-1.5 h-1.5 bg-white/40"}`}
+                aria-label={`Go to image ${index + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default SearchPage;

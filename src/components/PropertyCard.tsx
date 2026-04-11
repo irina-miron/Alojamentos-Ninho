@@ -1,4 +1,4 @@
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users, BedDouble, Bath, Home, MapPin, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
@@ -34,16 +34,39 @@ const buildBookingUrl = (apartmentId: number, checkIn: string, checkOut: string,
 
 const PropertyCard = ({ apartment, totalPrice, checkIn, checkOut, guests }: PropertyCardProps) => {
   const { t } = useTranslation();
-  const images = apartment.images || [];
+  const images = useMemo(() => {
+    const imgs = apartment.images || [];
+    if (imgs.length === 0) return imgs;
+    const offset = apartment.id % imgs.length;
+    return [...imgs.slice(offset), ...imgs.slice(0, offset)];
+  }, [apartment.images, apartment.id]);
 
   const autoplayPlugin = useRef(
-    Autoplay({ delay: 4000, stopOnInteraction: false, stopOnMouseEnter: true })
+    Autoplay({ delay: 10000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, skipSnaps: false },
     [autoplayPlugin.current]
   );
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+
+  const onInit = useCallback(() => {
+    if (emblaApi) setScrollSnaps(emblaApi.scrollSnapList());
+  }, [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (emblaApi) setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onInit();
+    onSelect();
+    emblaApi.on("reInit", onInit).on("reInit", onSelect).on("select", onSelect);
+  }, [emblaApi, onInit, onSelect]);
 
   const scrollPrev = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -69,8 +92,8 @@ const PropertyCard = ({ apartment, totalPrice, checkIn, checkOut, guests }: Prop
   0;
 
   return (
-    <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
-      <div className="aspect-[4/3] bg-muted overflow-hidden relative group">
+    <div className="bg-yellow3 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+      <div className="aspect-[4/3] bg-almostwhite overflow-hidden relative group">
         {images.length > 0 ? (
           <>
             <div className="overflow-hidden h-full" ref={emblaRef}>
@@ -91,33 +114,65 @@ const PropertyCard = ({ apartment, totalPrice, checkIn, checkOut, guests }: Prop
               <>
                 <button
                   onClick={scrollPrev}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/70 hover:bg-background/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 bg-almostwhite/70 hover:bg-almostwhite/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
                   aria-label="Previous image"
                 >
-                  <ChevronLeft className="h-4 w-4 text-foreground" />
+                  <ChevronLeft className="h-4 w-4 text-green1" />
                 </button>
                 <button
                   onClick={scrollNext}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/70 hover:bg-background/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 bg-almostwhite/70 hover:bg-almostwhite/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
                   aria-label="Next image"
                 >
-                  <ChevronRight className="h-4 w-4 text-foreground" />
+                  <ChevronRight className="h-4 w-4 text-green1" />
                 </button>
+                {(() => {
+                  const total = scrollSnaps.length;
+                  const MAX = 7;
+                  let start = 0;
+                  if (total > MAX) {
+                    const half = Math.floor(MAX / 2);
+                    start = Math.min(Math.max(selectedIndex - half, 0), total - MAX);
+                  }
+                  const visible = scrollSnaps.slice(start, start + Math.min(total, MAX));
+                  return (
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
+                      {visible.map((_, i) => {
+                        const index = start + i;
+                        const isEdge = total > MAX && (i === 0 || i === visible.length - 1);
+                        return (
+                          <button
+                            key={index}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); emblaApi?.scrollTo(index); }}
+                            className={`rounded-full transition-all ${
+                              index === selectedIndex
+                                ? "w-1.5 h-1.5 bg-white"
+                                : isEdge
+                                  ? "w-0.5 h-0.5 bg-white/30"
+                                  : "w-1 h-1 bg-white/40"
+                            }`}
+                            aria-label={`Go to image ${index + 1}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </>
             )}
           </>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-muted-foreground text-sm">Property Image</span>
+            <span className="text-green2 text-sm">Property Image</span>
           </div>
         )}
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-semibold text-foreground mb-1 text-2xl">
+        <h3 className="font-semibold text-green1 mb-1 text-2xl">
           {apartment.name}
         </h3>
         {apartment.municipality &&
-        <p className="text-sm mb-3 flex items-center gap-1 text-muted-foreground">
+        <p className="text-sm mb-3 flex items-center gap-1 text-green2">
             <MapPin className="h-3.5 w-3.5" />
             {apartment.municipality}
           </p>
@@ -147,13 +202,13 @@ const PropertyCard = ({ apartment, totalPrice, checkIn, checkOut, guests }: Prop
           </div>
         </div>
         {totalPrice && checkIn && checkOut &&
-        <p className="text-lg font-bold mt-auto pt-3 text-popover-foreground">
-            {totalPrice} <span className="text-sm font-normal text-muted-foreground">{t("property.forNights", { nights })}</span>
+        <p className="text-lg font-bold pt-3 text-almostblack">
+            {totalPrice} <span className="text-sm font-normal text-green2">{t("property.forNights", { nights })}</span>
           </p>
         }
-        <div className="flex gap-2 pt-3">
+        <div className="flex gap-2 pt-3 mt-auto">
           <Link to={propertyUrl} className="flex-1">
-            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button className="w-full bg-green1 hover:bg-green1/90 text-almostwhite">
               {t("property.viewProperty")}
             </Button>
           </Link>

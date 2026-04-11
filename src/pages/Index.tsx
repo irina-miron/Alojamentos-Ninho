@@ -10,6 +10,7 @@ import StatsBar from "@/components/StatsBar"; // Bar with stats
 import TestimonialCarousel from "@/components/TestimonialCarousel"; // Reviews carousel
 import Header from "@/components/Header"; // Header
 import Footer from "@/components/Footer"; // Footer
+import BackToTop from "@/components/BackToTop";
 
 const Index = () => {
   const { t } = useTranslation(); // Returns translations
@@ -33,15 +34,15 @@ const Index = () => {
         <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
 
           {/* Main heading — font size increases on larger screens (text-4xl → 5xl → 6xl) */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-almostwhite mb-4 leading-tight">
             {t("hero.title")}
             <br />
             {/* The accented part of the title — shown in the accent colour */}
-            <span className="text-accent">{t("hero.titleAccent")}</span>
+            <span className="text-yellow1">{t("hero.titleAccent")}</span>
           </h1>
 
           {/* Subtitle below the heading */}
-          <p className="text-primary-foreground/80 text-sm md:text-base mb-8 max-w-xl mx-auto">
+          <p className="text-almostwhite/80 text-sm md:text-base mb-8 max-w-6xl mx-auto whitespace-pre-line">
             {t("hero.subtitle")}
           </p>
 
@@ -51,21 +52,23 @@ const Index = () => {
           </div>
 
           {/* "Explore all properties" link below the search bar */}
+          <div className="flex justify-center">
           <Link
             to="/search"
-            className="inline-flex items-center gap-1 text-accent hover:text-accent/80 text-sm mt-6 transition-colors"
+            className="inline-flex items-center gap-1 text-yellow1 hover:text-yellow1/80 text-sm mt-6 transition-colors"
           >
             {t("hero.exploreAll")} <ArrowRight className="h-4 w-4" />
           </Link>
+          </div>
         </div>
       </section>
 
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
+      <section className="py-16 bg-almostwhite">
+        <div className="container mx-auto px-4 text-center max-w-6xl">
           <h2 className="section-title mb-6">
             {t("about.sectionTitle")}
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="text-green2 leading-relaxed">
             {t("about.description")}
           </p>
         </div>
@@ -73,18 +76,8 @@ const Index = () => {
 
       <StatsBar />
       <TestimonialCarousel />
-
-      <div className="flex justify-end container mx-auto px-4 py-4">
-        <button
-          onClick={scrollToTop}
-          className="p-2 rounded-full bg-card hover:bg-muted transition-colors"
-          aria-label="Back to top"
-        >
-          <ChevronUp className="h-5 w-5 text-foreground" />
-        </button>
-      </div>
-
       <Footer />
+      <BackToTop />
     </div>
   );
 };

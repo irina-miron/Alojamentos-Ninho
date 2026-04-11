@@ -21,7 +21,7 @@ const Header = () => {
     { to: "/", label: t("nav.home") },
     { to: "/search", label: t("nav.properties") },
     { to: "/about", label: t("nav.about") },
-    { to: "/faq", label: t("nav.faq") },
+    { to: "/policies", label: t("nav.policies") },
     { to: "/contact", label: t("nav.contact") },
   ];
 
@@ -35,7 +35,7 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-primary/95 backdrop-blur-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-green1/95 backdrop-blur-sm">
       <div className="w-full mx-auto flex items-center py-3 px-2 md:px-8">
         <Link to="/" className="flex items-center gap-2">
           <NinhoLogo className="h-10 w-auto" />
@@ -49,7 +49,7 @@ const Header = () => {
               key={link.to}
               to={link.to}
               className={`nav-link ${
-                location.pathname === link.to ? "text-primary-foreground" : ""
+                location.pathname === link.to ? "text-almostwhite" : ""
               }`}
             >
               {link.label}
@@ -60,7 +60,7 @@ const Header = () => {
         <div className="flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10">
+              <Button variant="ghost" size="icon" className="text-almostwhite hover:bg-almostwhite/10">
                 <Globe className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -69,7 +69,7 @@ const Header = () => {
                 <DropdownMenuItem
                   key={lang.code}
                   onClick={() => changeLanguage(lang.code)}
-                  className={i18n.language === lang.code ? "bg-accent" : ""}
+                  className={i18n.language === lang.code ? "bg-yellow1" : ""}
                 >
                   {lang.label}
                 </DropdownMenuItem>
@@ -80,7 +80,7 @@ const Header = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden text-primary-foreground hover:bg-primary-foreground/10"
+            className="md:hidden text-almostwhite hover:bg-almostwhite/10"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -90,7 +90,7 @@ const Header = () => {
       </div>
 
       {mobileMenuOpen && (
-        <nav className="md:hidden bg-primary/95 backdrop-blur-sm border-t border-primary-foreground/10 px-4 pb-4 text-right">
+        <nav className="md:hidden bg-green1/95 backdrop-blur-sm border-t border-almostwhite/10 px-4 pb-4 text-right">
           {links.map((link) => (
             <Link
               key={link.to}
@@ -98,8 +98,8 @@ const Header = () => {
               onClick={() => setMobileMenuOpen(false)}
               className={`block py-2 text-sm transition-colors ${
                 location.pathname === link.to
-                  ? "text-primary-foreground"
-                  : "text-primary-foreground/70 hover:text-primary-foreground"
+                  ? "text-almostwhite"
+                  : "text-almostwhite/70 hover:text-almostwhite"
               }`}
             >
               {link.label}

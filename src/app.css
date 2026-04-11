@@ -4,43 +4,25 @@
 
 @layer base {
   :root {
-    --background: 40 33% 98%;           /* hsl(40, 33%, 98%) */
-    --foreground: 184 18% 34%;          /* hsl(184, 18%, 34%) */
+    --green1: 184 18% 34%;          /* hsl(184, 18%, 34%) */
+    --yellow1: 42 60% 75%;          /* hsl(42, 60%, 75%) */
+    --almostwhite: 40 33% 98%;      /* hsl(40, 33%, 98%) */
+    --almostblack: 0 10% 13%;       /* hsl(0, 10%, 13%) */
+    --green2: 163 15% 45%;          /* hsl(163, 15%, 45%) */
+    --yellow2: 42 55% 80%;          /* hsl(42, 55%, 80%) */
+    --almostred: 0 84.2% 60.2%;     /* hsl(0, 84.2%, 60.2%) */
+    --green3: 66 25% 85%;           /* hsl(66, 25%, 85%) */
+    --yellow3: 42 50% 93%;          /* hsl(42, 50%, 93%) */
 
-    --card: 42 50% 93%;                 /* hsl(42, 50%, 93%) */
-    --card-foreground: 184 18% 34%;     /* hsl(184, 18%, 34%) */
-
-    --popover: 0 0% 100%;               /* hsl(0, 0%, 100%) */
-    --popover-foreground: 184 18% 34%;  /* hsl(184, 18%, 34%) */
-
-    --primary: 184 18% 34%;             /* hsl(184, 18%, 34%) */
-    --primary-foreground: 40 33% 98%;   /* hsl(40, 33%, 98%) */
-
-    --secondary: 42 55% 80%;            /* hsl(42, 55%, 80%) */
-    --secondary-foreground: 184 18% 34%; /* hsl(184, 18%, 34%) */
-
-    --muted: 42 30% 90%;                /* hsl(42, 30%, 90%) */
-    --muted-foreground: 163 15% 45%;    /* hsl(163, 15%, 45%) */
-
-    --accent: 42 60% 75%;               /* hsl(42, 60%, 75%) */
-    --accent-foreground: 184 18% 34%;   /* hsl(184, 18%, 34%) */
-
-    --destructive: 0 84.2% 60.2%;       /* hsl(0, 84.2%, 60.2%) */
-    --destructive-foreground: 210 40% 98%; /* hsl(210, 40%, 98%) */
-
-    --border: 42 25% 85%;               /* hsl(42, 25%, 85%) */
-    --input: 42 25% 85%;                /* hsl(42, 25%, 85%) */
-    --ring: 184 18% 34%;                /* hsl(184, 18%, 34%) */
-
-    --radius: 1rem;
+    --radius: 0.75rem;
   }
 
   * {
-    @apply border-border;
+    @apply border-green3;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-almostwhite text-green1;
     font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
   }
 
@@ -51,11 +33,11 @@
 
 @layer components {
   .nav-link {
-    @apply text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200 font-medium text-sm tracking-wide uppercase;
+    @apply text-almostwhite/80 hover:text-almostwhite transition-colors duration-200 font-medium text-sm tracking-wide uppercase;
   }
 
   .section-title {
-    @apply text-2xl md:text-3xl font-semibold text-primary;
+    @apply text-2xl md:text-3xl font-semibold text-green1;
   }
 
   .hero-overlay {
@@ -68,11 +50,10 @@
   }
 
   .glass-card {
-    @apply bg-card/80 backdrop-blur-sm rounded-lg border border-border;
+    @apply bg-yellow3/80 backdrop-blur-sm rounded-lg border border-green3;
   }
 
   .stat-number {
-    @apply text-4xl md:text-5xl font-bold text-primary;
+    @apply text-4xl md:text-5xl font-bold text-green1;
   }
 }
-

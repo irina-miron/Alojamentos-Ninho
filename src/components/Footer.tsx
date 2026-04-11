@@ -3,19 +3,19 @@ import { useTranslation } from "react-i18next";
 import NinhoLogo from "@/components/NinhoLogo";
 import NinhoText from "@/components/NinhoText";
 
-const Footer = () => {
+const Footer = ({ extraBottomPadding = false }: { extraBottomPadding?: boolean }) => {
   const { t } = useTranslation();
 
   const links = [
-    { to: "/", label: t("footer.home") },
-    { to: "/faq", label: t("footer.faq") },
-    { to: "/about", label: t("footer.about") },
-    { to: "/contact", label: t("footer.contact") },
-    { to: "/privacy", label: t("footer.privacy") },
+    { to: "/", label: t("nav.home") },
+    { to: "/search", label: t("nav.properties") },
+    { to: "/about", label: t("nav.about") },
+    { to: "/policies", label: t("nav.policies") },
+    { to: "/contact", label: t("nav.contact") },
   ];
 
   return (
-    <footer className="bg-primary py-10 relative z-10">
+    <footer className="bg-green1 py-10 relative z-10">
       <div className="container mx-auto px-4 flex flex-col md:flex-row items-start gap-8">
         <div className="flex items-center gap-2">
           <NinhoLogo className="h-12 w-auto" />
@@ -27,7 +27,7 @@ const Footer = () => {
             <Link
               key={link.to}
               to={link.to}
-              className="text-primary-foreground/70 hover:text-primary-foreground text-sm transition-colors"
+              className="text-almostwhite/70 hover:text-almostwhite text-sm transition-colors"
             >
               {link.label}
             </Link>
@@ -40,7 +40,7 @@ const Footer = () => {
           </a>
         </div>
       </div>
-      <div className="pb-16" />
+      {extraBottomPadding && <div className="pb-20 md:pb-16" />}
     </footer>
   );
 };

@@ -41,37 +41,38 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
   const [adults, setAdults] = useState(initialAdults);
   const [children, setChildren] = useState(0);
 
-  const totalGuests = adults + children;
+  const totalGuests = adults;
 
   const handleSearch = () => {
     const params = new URLSearchParams();
     if (dateRange?.from) params.set("checkIn", format(dateRange.from, "yyyy-MM-dd"));
     if (dateRange?.to) params.set("checkOut", format(dateRange.to, "yyyy-MM-dd"));
     params.set("guests", totalGuests.toString());
+    params.set("children", children.toString());
     navigate(`/search?${params.toString()}`);
   };
 
   return (
-    <div className={`glass-card ${compact ? "p-3" : "p-4 md:p-6"} flex flex-col md:flex-row items-stretch md:items-center gap-3`}>
-      <div className="flex items-center justify-center md:justify-start flex-1 min-w-0">
+    <div className={`glass-card ${compact ? "p-3" : "p-4 md:p-6"} flex flex-col md:flex-row items-stretch md:items-center gap-4`}>
+      <div className="flex items-center justify-center flex-1 min-w-0">
         <Popover>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
               className={cn(
-                "w-full font-normal gap-2 px-2 h-auto py-1 whitespace-nowrap",
+                "w-max font-normal gap-2 px-6 h-auto py-1 whitespace-nowrap",
                 "justify-center text-center",
-                !dateRange && "text-muted-foreground"
+                !dateRange && "text-green2"
               )}
             >
               <CalendarDays className="h-4 w-4 shrink-0" />
               {dateRange?.from ? (
                 dateRange.to ? (
                   <span className="text-sm">
-                    {format(dateRange.from, "d MMM")} — {format(dateRange.to, "d MMM yyyy")}
+                    {format(dateRange.from, "d MMM", { locale: dateLocale })} – {format(dateRange.to, "d MMM", { locale: dateLocale })}
                   </span>
                 ) : (
-                  <span className="text-sm">{format(dateRange.from, "d MMM yyyy")}</span>
+                  <span className="text-sm">{format(dateRange.from, "d MMM", { locale: dateLocale })}</span>
                 )
               ) : (
                 <span className="text-sm">{t("search.checkIn")} — {t("search.checkOut")}</span>
@@ -83,7 +84,7 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
               mode="range"
               selected={dateRange}
               onSelect={setDateRange}
-              numberOfMonths={1}
+              numberOfMonths={2}
               disabled={(date) => date < new Date()}
               initialFocus
               locale={dateLocale}
@@ -93,14 +94,14 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
         </Popover>
       </div>
 
-      <div className="flex items-center justify-center md:justify-start">
+      <div className="flex items-center justify-center flex-1">
       <Popover>
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            className="justify-start text-left font-normal gap-2 px-2 h-auto py-1"
+            className="justify-start text-left font-normal gap-2 px-6 h-auto py-1"
           >
-            <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <Users className="h-4 w-4 shrink-0 text-green2" />
             <span className="text-sm">
               {adults} {adults > 1 ? t("search.adults") : t("search.adult")}, {children} {children !== 1 ? t("search.children") : t("search.child")}
             </span>
@@ -109,7 +110,7 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
         <PopoverContent className="w-56 p-4" align="center" side="bottom">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-foreground">{t("search.adults")}</span>
+              <span className="text-sm text-almostblack">{t("search.adults")}</span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setAdults(Math.max(1, adults - 1))} disabled={adults <= 1}>-</Button>
                 <span className="text-sm w-4 text-center">{adults}</span>
@@ -117,7 +118,7 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
               </div>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-foreground">{t("search.children")}</span>
+              <span className="text-sm text-almostblack">{t("search.children")}</span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setChildren(Math.max(0, children - 1))} disabled={children <= 0}>-</Button>
                 <span className="text-sm w-4 text-center">{children}</span>
@@ -135,12 +136,12 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
             variant="ghost"
             size="icon"
             onClick={onToggleFilters}
-            className={cn("shrink-0 relative", filtersActive && "text-accent")}
+            className={cn("shrink-0 relative px-8", filtersActive && "text-green1")}
             title="Filters"
           >
             <SlidersHorizontal className="h-4 w-4" />
             {activeFilterCount && activeFilterCount > 0 ? (
-              <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 bg-yellow1 text-green1 text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
                 {activeFilterCount}
               </span>
             ) : null}
@@ -149,7 +150,7 @@ const SearchBar = ({ compact = false, onToggleFilters, filtersActive, activeFilt
 
         <Button
           onClick={handleSearch}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+          className="bg-green1 hover:bg-green1/90 px-10 text-almostwhite gap-2"
         >
           <Search className="h-4 w-4" />
           {t("search.search")}

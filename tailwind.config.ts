@@ -21,38 +21,49 @@ export default {
   			],
   		},
   		colors: {
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
-  			background: 'hsl(var(--background))',
-  			foreground: 'hsl(var(--foreground))',
+  			// Custom palette — used directly in components
+  			green1: 'hsl(var(--green1))',
+  			green2: 'hsl(var(--green2))',
+  			green3: 'hsl(var(--green3))',
+  			yellow1: 'hsl(var(--yellow1))',
+  			yellow2: 'hsl(var(--yellow2))',
+  			yellow3: 'hsl(var(--yellow3))',
+  			almostwhite: 'hsl(var(--almostwhite))',
+  			almostblack: 'hsl(var(--almostblack))',
+  			almostred: 'hsl(var(--almostred))',
+  			// Shadcn/ui semantic aliases (kept for library components)
+  			border: 'hsl(var(--green3))',
+  			input: 'hsl(var(--green3))',
+  			ring: 'hsl(var(--green1))',
+  			background: 'hsl(var(--almostwhite))',
+  			foreground: 'hsl(var(--green1))',
   			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				DEFAULT: 'hsl(var(--green1))',
+  				foreground: 'hsl(var(--almostwhite))'
   			},
   			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
+  				DEFAULT: 'hsl(var(--yellow2))',
+  				foreground: 'hsl(var(--green1))'
   			},
   			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
+  				DEFAULT: 'hsl(var(--almostred))',
+  				foreground: 'hsl(var(--almostwhite))'
   			},
   			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
+  				DEFAULT: 'hsl(var(--almostwhite))',
+  				foreground: 'hsl(var(--green2))'
   			},
   			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
+  				DEFAULT: 'hsl(var(--yellow1))',
+  				foreground: 'hsl(var(--green1))'
   			},
   			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
+  				DEFAULT: 'hsl(var(--almostwhite))',
+  				foreground: 'hsl(var(--green1))'
   			},
   			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
+  				DEFAULT: 'hsl(var(--yellow3))',
+  				foreground: 'hsl(var(--green1))'
   			},
   		},
   		borderRadius: {
