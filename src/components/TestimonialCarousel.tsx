@@ -60,9 +60,9 @@ const TestimonialCarousel = ({ propertyId }: { propertyId?: number } = {}) => {
                 return (
                   <div
                     key={i}
-                    className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0 pl-4"
+                    className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] min-w-0 pl-4 h-[220px]"
                   >
-                    <div className="bg-yellow3 rounded-lg p-6 flex flex-col justify-between h-full min-h-[200px]">
+                    <div className="bg-yellow3 rounded-lg p-6 flex flex-col justify-between h-full overflow-hidden">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex gap-0.5">
                           {Array.from({ length: r.rating }).map((_, j) => (
@@ -76,8 +76,8 @@ const TestimonialCarousel = ({ propertyId }: { propertyId?: number } = {}) => {
                           {r.source === "booking" ? "Booking.com" : "Airbnb.com"}
                         </span>
                       </div>
-                      <div className="flex-1 flex items-center">
-                        <p className="text-sm text-almostblack/80 leading-relaxed">
+                      <div className="flex-1 flex items-center overflow-hidden">
+                        <p className="text-sm text-almostblack/80 leading-relaxed line-clamp-4">
                           "{t(r.textKey)}"
                         </p>
                       </div>
